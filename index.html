@@ -313,10 +313,24 @@
 <script>
   const hdr=document.getElementById('hdr');
   addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>10));
-  // 문의 저장은 ⑤ 단계에서 수파베이스에 연결합니다.
-  document.getElementById('inquiry-form').addEventListener('submit',e=>{
+  // 견적·문의 → /api/inquiry (Vercel 서버 함수) → 수파베이스 inquiries 표
+  const form=document.getElementById('inquiry-form');
+  const statusEl=document.getElementById('inquiry-status');
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
-    document.getElementById('inquiry-status').textContent='문의 저장 기능을 준비 중입니다.';
+    const btn=form.querySelector('button[type=submit]');
+    const data=Object.fromEntries(new FormData(form));
+    btn.disabled=true; statusEl.style.color=''; statusEl.textContent='보내는 중…';
+    try{
+      const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok) throw new Error(j.error||'저장하지 못했습니다.');
+      form.reset();
+      statusEl.textContent='문의가 접수되었습니다. 남겨 주신 연락처로 답변드리겠습니다.';
+    }catch(err){
+      statusEl.style.color='#b3261e';
+      statusEl.textContent=err.message||'저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    }finally{ btn.disabled=false; }
   });
 </script>
 </body>
