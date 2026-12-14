@@ -141,6 +141,10 @@
   .inquiry button{align-self:flex-start;border:1px solid var(--ink);border-radius:24px;padding:12px 24px;background:var(--ink);color:#fff;font:inherit;font-size:15px;cursor:pointer}
   .inquiry button:disabled{opacity:.5;cursor:wait}
   .inquiry .status{font-size:14px;min-height:1.4em}
+  .inquiry .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+  .inquiry label.consent{flex-direction:row;align-items:center;gap:10px;font-weight:400}
+  .inquiry label.consent input{width:18px;height:18px;accent-color:var(--ink)}
+  .inquiry .practice{font-size:13px;color:var(--mute);margin:0}
   @media (max-width:900px){.inquiry{grid-template-columns:1fr}}
   @media (max-width:560px){.inquiry{padding:64px 18px}}
 </style>
@@ -294,6 +298,10 @@
       </select>
     </label>
     <label>내용<textarea name="message" required maxlength="2000" rows="5" placeholder="원하는 크기, 나무 종류, 쓰임 등을 적어 주세요"></textarea></label>
+    <!-- 봇 방어용 숨은 칸: 사람 눈에 보이지 않고 항상 빈 값으로 보냄 -->
+    <div class="hp" aria-hidden="true"><label>비워 두세요<input name="hp" tabindex="-1" autocomplete="off"></label></div>
+    <label class="consent"><input type="checkbox" name="consent" required> 개인정보(성함 · 연락처) 수집 · 이용에 동의합니다</label>
+    <p class="practice">수업 모의 연습입니다 — 실제 주문이 아닙니다.</p>
     <button type="submit">문의 보내기 →</button>
     <p class="status" id="inquiry-status" role="status"></p>
   </form>
@@ -313,24 +321,65 @@
 <script>
   const hdr=document.getElementById('hdr');
   addEventListener('scroll',()=>hdr.classList.toggle('scrolled',scrollY>10));
-  // 견적·문의 → /api/inquiry (Vercel 서버 함수) → 수파베이스 inquiries 표
+  // ── 바오밥 작업대 「홈페이지 모의 연습」(수업용 · 실제 주문 아님) ──
+  // 이 접수 주소 말고 다른 곳으로는 보내지 않습니다. 비밀 키는 쓰지 않습니다(공개 접수 주소).
+  const PRACTICE_URL='https://portal.baobabgroup.kr/api/public/ai-practice';
+  const SITE_KEY='gagu-ds';
+  function practicePost(payload){
+    return fetch(PRACTICE_URL,{method:'POST',mode:'cors',keepalive:true,
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)});
+  }
+  // 방문자 번호: 처음 한 번 16자로 만들어 이 브라우저에 저장
+  function visitorId(){
+    try{
+      let v=localStorage.getItem('ds.visitor');
+      if(!v||!/^[a-z0-9]{16}$/.test(v)){
+        const a='abcdefghijklmnopqrstuvwxyz0123456789',b=new Uint8Array(16);
+        crypto.getRandomValues(b); v=Array.from(b,x=>a[x%a.length]).join('');
+        localStorage.setItem('ds.visitor',v);
+      }
+      return v;
+    }catch(e){return 'anon'+Math.random().toString(36).slice(2,14).padEnd(12,'0');}
+  }
+  // 방문 기록: 화면(메뉴)이 바뀔 때마다 한 번, 같은 화면은 30초 안에 다시 세지 않음. 결과는 기다리지 않음
+  const VIEWS={'':'home',about:'about',works:'furniture',inquiry:'contact',journal:'journal',care:'care'};
+  const lastHit={};
+  function hit(){
+    const view=VIEWS[location.hash.replace('#','')]||'home';
+    const now=Date.now();
+    if(lastHit[view]&&now-lastHit[view]<30000) return;
+    lastHit[view]=now;
+    try{practicePost({type:'hit',site_key:SITE_KEY,view,visitor:visitorId()}).catch(()=>{});}catch(e){}
+  }
+  hit();
+  addEventListener('hashchange',hit);
+
+  // 견적·문의 → ① 바오밥 모의 연습(주문) ② 내 /api/inquiry(수파베이스 저장 + 지메일 알림)
   const form=document.getElementById('inquiry-form');
   const statusEl=document.getElementById('inquiry-status');
+  let formT=Date.now(); // 폼이 그려진 때
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     const btn=form.querySelector('button[type=submit]');
-    const data=Object.fromEntries(new FormData(form));
+    const d=Object.fromEntries(new FormData(form));
+    if(!form.consent.checked){statusEl.style.color='#b3261e';statusEl.textContent='개인정보 수집 · 이용에 동의해야 보낼 수 있습니다.';return;}
     btn.disabled=true; statusEl.style.color=''; statusEl.textContent='보내는 중…';
-    try{
-      const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok||!j.ok) throw new Error(j.error||'저장하지 못했습니다.');
-      form.reset();
-      statusEl.textContent='문의가 접수되었습니다. 남겨 주신 연락처로 답변드리겠습니다.';
-    }catch(err){
+    const order={type:'order',site_key:SITE_KEY,name:d.name,contact:d.contact,kind:d.item,message:d.message,consent:true,hp:'',t:formT};
+    const mine={name:d.name,contact:d.contact,item:d.item,message:d.message};
+    const [prac,own]=await Promise.allSettled([
+      practicePost(order).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||!j.success)throw new Error(j.error||('접수 서버 응답 '+r.status));}),
+      fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(mine)})
+        .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'저장하지 못했습니다.');})
+    ]);
+    btn.disabled=false;
+    if(prac.status==='fulfilled'){
+      form.reset(); formT=Date.now();
+      statusEl.textContent='접수되었습니다(수업 모의 연습)'+(own.status==='fulfilled'?'':' — 단, 내 문의 창고 저장은 실패했습니다: '+own.reason.message);
+    }else{
       statusEl.style.color='#b3261e';
-      statusEl.textContent=err.message||'저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
-    }finally{ btn.disabled=false; }
+      const why=prac.reason&&prac.reason.message?prac.reason.message:'잠시 후 다시 시도해 주세요.';
+      statusEl.textContent='접수하지 못했습니다: '+(why==='Failed to fetch'?'인터넷 연결을 확인해 주세요.':why);
+    }
   });
 </script>
 </body>
