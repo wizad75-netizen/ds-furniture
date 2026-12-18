@@ -145,6 +145,17 @@
   .inquiry label.consent{flex-direction:row;align-items:center;gap:10px;font-weight:400}
   .inquiry label.consent input{width:18px;height:18px;accent-color:var(--ink)}
   .inquiry .practice{font-size:13px;color:var(--mute);margin:0}
+  /* ---------- 인사 · 소개 ---------- */
+  .hello{max-width:640px;margin:0 auto;padding:0 32px 96px;font-size:17px;line-height:1.9;color:#333}
+  .hello h2{font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-bottom:28px}
+  .hello h3{font-size:14px;font-weight:600;color:var(--mute);margin:32px 0 8px}
+  .hello p+p{margin-top:16px}
+  /* ---------- 작업 칸 ---------- */
+  .product .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .product .ph.empty{color:var(--mute);font-size:14px}
+  .product dl{margin-top:10px;font-size:14px;line-height:1.6;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+  .product dt{color:var(--mute)}
+  .product dd{color:#333}
   @media (max-width:900px){.inquiry{grid-template-columns:1fr}}
   @media (max-width:560px){.inquiry{padding:64px 18px}}
 </style>
@@ -186,6 +197,19 @@
 </section>
 
 <h1 class="tagline" id="about">손으로 깎고, 오래 쓰는 원목 가구<small>바오밥목공전문학원 가구제작 주말반에서 나무를 배우며 만드는 DS 가구 공방</small></h1>
+
+<!-- 인사 · 소개: 내작업대/인터뷰/나의이야기.md 의 [공개 가능] 이야기만 (carpentry-interview 스킬 「홈페이지에 쓸 때」) -->
+<section class="hello" id="hello">
+  <h2>안녕하세요, 가구 목수 DS입니다.</h2>
+
+  <h3>왜 이 일을 하나</h3>
+  <p>똑같은 일을 오래 하다 보니<br>다른 일을 좀 해 보고 싶었습니다.<br>그래서 목공을 알아보게 됐습니다.</p>
+  <p>건축 목공 실습에서 작은 방을 하나 만들었습니다.<br>태어나 처음 만들어 본 방이었습니다.<br>「방을 하나 나도 만들 수 있겠구나」 싶어 뿌듯했습니다.<br>강사님도 잘했다고 해 주셨습니다.</p>
+  <p>짜맞춤은 할 때마다 어렵습니다.<br>보석함 주먹장은 설계와 달리 톱질이 잘 안 됐습니다.<br>끌로 다시 다듬으며 생각했습니다.<br>좀 더 연습이 필요하다고요.</p>
+
+  <h3>하는 일</h3>
+  <p>바오밥 목공 학원에서 가구 만드는 수업을 듣고 있습니다.<br>기초과정을 듣고, 지금 세 번째 강의를 듣고 있습니다.<br>새로운 일을 배우는 게 재밌고,<br>나무와 저는 잘 맞는 것 같습니다.<br>목공과 함께 AI도 공부하고 있습니다. 🪵</p>
+</section>
 
 <section class="stories" id="journal">
   <article class="card wide">
@@ -247,36 +271,29 @@
 
 <section class="icons" id="works">
   <div class="icons-head">
-    <h2>DS가 만든 가구</h2>
+    <h2>DS가 만든 것 — 학원 실습</h2>
     <div class="arrows">
       <button aria-label="이전" onclick="track.scrollBy({left:-track.clientWidth/2})">←</button>
       <button aria-label="다음" onclick="track.scrollBy({left:track.clientWidth/2})">→</button>
     </div>
   </div>
   <div class="track" id="track">
-    <a class="product" href="#inquiry"><div class="ph">
-      <svg viewBox="0 0 100 100"><rect x="18" y="24" width="64" height="10" rx="2" fill="#d9bd8c" stroke="#8b6a3e" stroke-width="1.5"/><path d="M26 34v54M74 34v54M26 66h48" stroke="#c9a978" stroke-width="5" stroke-linecap="round"/></svg>
-    </div><h4>원목 스툴</h4><span>오크 · 주문 제작</span></a>
+    <!-- 작업 칸: 장덕수_작업대 data.js 「만든가구」 + 내가 준 사실(재료 · 걸린 시간)만. 사진 = works/ (위치 정보 지운 사본) -->
+    <article class="product"><div class="ph"><img src="works/tray.jpg" alt="레드오크 원목 트레이" loading="lazy"></div>
+      <h4>원목 트레이</h4><span>학원 실습</span>
+      <dl><dt>무엇</dt><dd>학원 실습에서 만든 원목 트레이</dd><dt>재료</dt><dd>레드오크</dd><dt>걸린 시간</dt><dd>3주</dd><dt>마친 날</dt><dd>2026년 11월</dd></dl></article>
 
-    <a class="product" href="#inquiry"><div class="ph">
-      <svg viewBox="0 0 100 100"><rect x="14" y="30" width="72" height="8" rx="2" fill="#a8774a" stroke="#6e4a2a" stroke-width="1.5"/><path d="M22 38v48M78 38v48" stroke="#8a5f38" stroke-width="5" stroke-linecap="round"/></svg>
-    </div><h4>사이드 테이블</h4><span>월넛 · 주문 제작</span></a>
+    <article class="product"><div class="ph"><img src="works/folding-table.jpg" alt="레드오크 접이식 좌탁" loading="lazy"></div>
+      <h4>접이식 좌탁</h4><span>학원 실습</span>
+      <dl><dt>무엇</dt><dd>학원 실습에서 만든 접이식 좌탁</dd><dt>재료</dt><dd>레드오크</dd><dt>걸린 시간</dt><dd>5주</dd><dt>마친 날</dt><dd>2026년 6월</dd></dl></article>
 
-    <a class="product" href="#inquiry"><div class="ph">
-      <svg viewBox="0 0 100 100"><rect x="14" y="40" width="64" height="22" rx="6" fill="#e3c99a" stroke="#8b6a3e" stroke-width="1.5"/><circle cx="84" cy="51" r="6" fill="none" stroke="#8b6a3e" stroke-width="3"/></svg>
-    </div><h4>원목 도마</h4><span>애쉬 · 소품</span></a>
+    <article class="product"><div class="ph"><img src="works/hexagon.jpg" alt="MDF와 각재로 짠 육각 기둥" loading="lazy"></div>
+      <h4>육각 기둥 짜기</h4><span>학원 실습</span>
+      <dl><dt>무엇</dt><dd>학원 실습에서 짠 육각 기둥</dd><dt>재료</dt><dd>MDF · 각재</dd><dt>걸린 시간</dt><dd>2주</dd><dt>마친 날</dt><dd>2026년 8월</dd></dl></article>
 
-    <a class="product" href="#inquiry"><div class="ph">
-      <svg viewBox="0 0 100 100"><rect x="22" y="12" width="56" height="78" fill="none" stroke="#8b6a3e" stroke-width="4"/><path d="M22 38h56M22 64h56" stroke="#c9a978" stroke-width="4"/></svg>
-    </div><h4>책장</h4><span>오크 · 주문 제작</span></a>
-
-    <a class="product" href="#inquiry"><div class="ph">
-      <svg viewBox="0 0 100 100"><rect x="8" y="42" width="84" height="10" rx="2" fill="#d6b789" stroke="#8b6a3e" stroke-width="1.5"/><path d="M18 52v34M82 52v34" stroke="#8b6a3e" stroke-width="5" stroke-linecap="round"/></svg>
-    </div><h4>평상형 벤치</h4><span>애쉬 · 주문 제작</span></a>
-
-    <a class="product" href="#inquiry"><div class="ph">
-      <svg viewBox="0 0 100 100"><path d="M14 44h72v14a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#c9a978" stroke="#8b6a3e" stroke-width="1.5"/><path d="M26 44v-6M74 44v-6" stroke="#8b6a3e" stroke-width="3"/></svg>
-    </div><h4>원목 트레이</h4><span>월넛 · 소품</span></a>
+    <article class="product"><div class="ph"><img src="works/interior.jpg" alt="실내 목공 실습 — 벽체 · 문틀 · 창틀" loading="lazy"></div>
+      <h4>실내 목공 — 벽체 · 문틀 · 창틀</h4><span>학원 실습</span>
+      <dl><dt>무엇</dt><dd>학원 실습에서 세운 벽체와 문틀 · 창틀</dd><dt>재료</dt><dd>석고보드 · 각재</dd><dt>걸린 시간</dt><dd>5주</dd><dt>마친 날</dt><dd>2026년 9월</dd></dl></article>
   </div>
   <a class="all" href="#inquiry">견적 문의하기 →</a>
 </section>
